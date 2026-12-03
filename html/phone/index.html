@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wetter</title><link rel="stylesheet" href="app.css?v=1.3.0"></head>
+<body data-weather="cloud"><main>
+<header><div class="brand"><span class="brand-mark">◌</span> WETTER<span class="edition">DE</span></div><span id="clock">--:--</span></header>
+<div class="status" id="status" role="status">Wetter wird aktualisiert …</div>
+<section class="hero"><p class="eyebrow">DEIN WETTER. DEIN TAG.</p><h1 id="city">Wetter vor Ort</h1><div class="sky" aria-hidden="true"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="rain-lines"></div></div><div class="temperature"><span id="temperature">—</span><span class="degree">°C</span></div><p class="condition" id="condition">Wird geladen</p><p class="feels">Gefühlt <strong id="feels">— °C</strong></p></section>
+<div id="warning" class="warning" role="status" hidden></div>
+<section class="card outlook"><div class="section-label"><span>↗</span> VORHERSAGE</div><h2 id="outlook">Demnächst</h2><p id="outlook-detail">Die Vorhersage wird geladen …</p><ol id="forecast-list" class="forecast-list" aria-label="Kommende Wetterlagen"></ol><p id="forecast-status" class="small" role="status"></p></section>
+<section class="metrics"><article class="card"><div class="section-label">WIND</div><div class="metric"><span id="wind">—</span><small> km/h</small></div><p id="direction">—</p></article><article class="card"><div class="section-label">NIEDERSCHLAG</div><div class="metric rain-value" id="rain">—</div><p>Aktuell am Standort</p></article></section>
+<section class="card clothing"><div class="section-label">♡ PASST ZUM WETTER</div><h2>Was ziehe ich an?</h2><p id="clothing">Empfehlung wird geladen …</p></section>
+<footer><span class="dot"></span><span id="updated">Wetter wird aktualisiert …</span></footer>
+</main><script src="app.js?v=1.3.0"></script></body></html>

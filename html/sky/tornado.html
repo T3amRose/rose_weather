@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+    canvas { display: block; }
+</style>
+</head>
+<body>
+<!-- rose_weather: Tornado-Textur. Wird um den Trichter gewickelt (links/rechts nahtlos)
+     und im Spiel gedreht. Oben: Wolke (dicht), Mitte: Schlauch, unten: Staub.
+     Farbe ist hell-grau; im Spiel wird sie je nach Tageszeit abgedunkelt. -->
+<canvas id="c" width="512" height="512"></canvas>
+<script>
+'use strict';
+const W = 512, H = 512;
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+
+// Fester Zufall, damit die Textur immer gleich aussieht
+let s = 1337;
+const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+
+// Grundschicht: Deckkraft von oben nach unten
+const base = ctx.createLinearGradient(0, 0, 0, H);
+base.addColorStop(0.00, 'rgba(150,148,145,0)');
+base.addColorStop(0.06, 'rgba(150,148,145,0.75)');
+base.addColorStop(0.45, 'rgba(165,160,155,0.62)');
+base.addColorStop(0.85, 'rgba(175,165,150,0.78)');
+base.addColorStop(0.97, 'rgba(180,165,145,0.55)');
+base.addColorStop(1.00, 'rgba(180,165,145,0)');
+ctx.fillStyle = base;
+ctx.fillRect(0, 0, W, H);
+
+// Schraege Wolkenstreifen (Spirale), nahtlos links/rechts
+const streaks = document.createElement('canvas');
+streaks.width = W; streaks.height = H;
+const sc = streaks.getContext('2d');
+sc.lineCap = 'round';
+for (let i = 0; i < 520; i++) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    const len = 60 + rnd() * 220;
+    const slope = 0.35 + rnd() * 0.25;               // Neigung = Drehung
+    const light = rnd() < 0.55;
+    const g = light ? 200 + rnd() * 50 : 60 + rnd() * 50;
+    sc.strokeStyle = `rgba(${g},${g - 4},${g - 10},${(0.06 + rnd() * 0.18).toFixed(3)})`;
+    sc.lineWidth = 2 + rnd() * 10;
+    for (const off of [-W, 0, W]) {
+        sc.beginPath();
+        sc.moveTo(x + off, y);
+        sc.lineTo(x + off + len * slope, y + len);
+        sc.stroke();
+    }
+}
+// Ein paar dunkle breite Baender, damit man die Drehung gut sieht
+for (let i = 0; i < 7; i++) {
+    const x = (i / 7) * W + rnd() * 30;
+    sc.strokeStyle = `rgba(40,38,36,${(0.18 + rnd() * 0.12).toFixed(3)})`;
+    sc.lineWidth = 18 + rnd() * 16;
+    for (const off of [-W, 0, W]) {
+        sc.beginPath();
+        sc.moveTo(x + off, -20);
+        sc.lineTo(x + off + H * 0.45, H + 20);
+        sc.stroke();
+    }
+}
+
+ctx.globalCompositeOperation = 'source-atop'; // Streifen nur dort, wo Grundschicht ist
+ctx.filter = 'blur(3px)';
+ctx.drawImage(streaks, 0, 0);
+ctx.filter = 'none';
+ctx.globalCompositeOperation = 'source-over';
+</script>
+</body>
+</html>

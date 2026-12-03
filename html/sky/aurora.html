@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+    canvas { display: block; }
+</style>
+</head>
+<body>
+<!-- rose_weather: Nordlicht-Textur. Wird im Spiel als DUI-Textur an den Himmel gespannt.
+     Unten hell, nach oben weich auslaufend, mit flackernden senkrechten Strahlen. -->
+<canvas id="c" width="1024" height="512"></canvas>
+<script>
+'use strict';
+const W = 1024, H = 512;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+// Offscreen-Ebene fuer Strahlen (wird danach weichgezeichnet)
+const layer = document.createElement('canvas');
+layer.width = W; layer.height = H;
+const lctx = layer.getContext('2d');
+
+// Farbschemata: unten -> mitte -> oben
+const SCHEMES = {
+    green:  [[90, 255, 150], [40, 230, 130], [20, 150, 120]],
+    purple: [[110, 255, 170], [70, 220, 170], [170, 90, 255]],
+    red:    [[110, 255, 160], [60, 220, 140], [255, 60, 110]],
+    blue:   [[120, 235, 255], [80, 190, 255], [130, 90, 255]],
+};
+
+let scheme = 'green';
+let seed = Math.random() * 100;
+let paused = false;
+let ray = null; // vorgerenderter Strahl (senkrechter Farbverlauf)
+
+function buildRay() {
+    const c = SCHEMES[scheme] || SCHEMES.green;
+    ray = document.createElement('canvas');
+    ray.width = 4; ray.height = 256;
+    const r = ray.getContext('2d');
+    const g = r.createLinearGradient(0, 256, 0, 0); // unten -> oben
+    g.addColorStop(0.00, `rgba(${c[0]},0)`);
+    g.addColorStop(0.025, `rgba(${c[0]},1)`);      // heller Unterrand
+    g.addColorStop(0.10, `rgba(${c[0]},0.8)`);
+    g.addColorStop(0.30, `rgba(${c[1]},0.55)`);
+    g.addColorStop(0.65, `rgba(${c[2]},0.22)`);
+    g.addColorStop(1.00, `rgba(${c[2]},0)`);
+    r.fillStyle = g;
+    r.fillRect(0, 0, 4, 256);
+}
+buildRay();
+
+// Weiches "Rauschen" aus Sinuswellen (schnell, kein Zufall pro Frame -> kein Flimmern)
+function wave(x, t, s) {
+    return Math.sin(x * 0.011 + t * 0.21 + s)
+        + 0.6 * Math.sin(x * 0.027 - t * 0.33 + s * 1.7)
+        + 0.35 * Math.sin(x * 0.061 + t * 0.52 + s * 2.3);
+}
+
+// Drei Baender in unterschiedlicher Hoehe/Staerke
+const BANDS = [
+    { base: 0.66, amp: 42, height: 290, power: 1.00, offset: 0 },
+    { base: 0.56, amp: 34, height: 220, power: 0.55, offset: 11 },
+    { base: 0.74, amp: 28, height: 160, power: 0.40, offset: 23 },
+];
+
+let last = 0;
+function frame(now) {
+    requestAnimationFrame(frame);
+    if (paused) return;
+    if (now - last < 33) return; // ~30 FPS reichen
+    last = now;
+    const t = now / 1000;
+
+    lctx.clearRect(0, 0, W, H);
+    lctx.globalCompositeOperation = 'lighter';
+
+    for (const b of BANDS) {
+        const s = seed + b.offset;
+        for (let x = 0; x < W; x += 2) {
+            const y = H * b.base + wave(x, t, s) * b.amp;
+            // Strahlen: gleichmaessig hoch, nur sanfte Wellen (keine Flammen-Spitzen)
+            const h = b.height * (0.78 + 0.22 * Math.sin(x * 0.009 + t * 0.25 + s))
+                * (0.93 + 0.07 * Math.sin(x * 0.08 + t * 1.1 + s * 3));
+            // Helligkeit: breite "Falten" des Vorhangs
+            let a = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(x * 0.022 - t * 0.35 + s));
+            a = b.power * Math.pow(a, 1.5);
+            a *= 0.88 + 0.12 * Math.sin(x * 0.9 + t * 5.0 + s); // feines Flackern der Strahlen
+            // Raender weich ausblenden
+            const edge = Math.min(1, x / 160, (W - x) / 160);
+            a *= edge * edge;
+            if (a <= 0.01) continue;
+            lctx.globalAlpha = Math.min(1, a);
+            lctx.drawImage(ray, x, y - h, 3, h + 6);
+        }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    // Weiches Leuchten
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.filter = 'blur(10px)';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(layer, 0, 0);
+    // Strahlen etwas schaerfer darueber
+    ctx.filter = 'blur(2px)';
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(layer, 0, 0);
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+}
+requestAnimationFrame(frame);
+
+// Steuerung aus dem Spiel (SendDuiMessage)
+window.addEventListener('message', (e) => {
+    let d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d) return;
+    if (d.scheme && d.scheme !== scheme) { scheme = d.scheme; buildRay(); }
+    if (typeof d.seed === 'number') seed = d.seed;
+    if (typeof d.paused === 'boolean') {
+        paused = d.paused;
+        if (paused) ctx.clearRect(0, 0, W, H);
+    }
+});
+</script>
+</body>
+</html>

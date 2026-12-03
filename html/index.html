@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>rose_weather</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Overlays (immer da, Deckkraft per JS) -->
+    <div id="ov-frost" class="overlay"></div>
+    <div id="ov-sand" class="overlay"><div class="sand-layer l1"></div><div class="sand-layer l2"></div></div>
+    <div id="ov-water" class="overlay"></div>
+
+    <!-- Warnbanner -->
+    <div id="alert" class="hidden">
+        <div class="alert-icon" id="alert-icon">⚠️</div>
+        <div class="alert-body">
+            <div class="alert-title" id="alert-title"></div>
+            <div class="alert-text" id="alert-text"></div>
+        </div>
+    </div>
+
+    <!-- Countdown (Tsunami) -->
+    <div id="countdown" class="hidden">
+        <span id="countdown-label">Tsunami</span>
+        <strong id="countdown-value">60</strong>
+        <small>Sekunden – ab ins Landesinnere!</small>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toasts"></div>
+
+    <!-- Admin-Panel -->
+    <div id="panel" class="hidden">
+        <header>
+            <div class="brand">
+                <div class="logo">🌦️</div>
+                <div>
+                    <h1>Wetterzentrale</h1>
+                    <p id="me-line">–</p>
+                </div>
+            </div>
+
+            <label class="snow-switch" id="snow-switch" title="Schnee auf der ganzen Karte – nur dann gibt es Schneewetter">
+                <input type="checkbox" id="snow-toggle">
+                <span class="snow-track"><span class="snow-thumb">❄</span></span>
+                <span class="snow-label">Schnee <b id="snow-state">AUS</b></span>
+            </label>
+
+            <div class="clock" id="clock">12:00</div>
+            <button class="icon-btn" id="close" title="Schließen (ESC)">✕</button>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="zones">🗺️ Zonen</button>
+            <button class="tab" data-tab="events">⚡ Unwetter <span class="badge hidden" id="event-badge">0</span></button>
+            <button class="tab" data-tab="world">⚙️ Welt &amp; Zeit</button>
+        </nav>
+
+        <main>
+            <!-- ZONEN -->
+            <section class="tab-page active" id="tab-zones">
+                <div class="zones-layout">
+                    <div class="zone-list" id="zone-list"></div>
+                    <div class="zone-detail" id="zone-detail">
+                        <div class="zd-head">
+                            <div>
+                                <h2 id="zd-title">Zone</h2>
+                                <p id="zd-sub">–</p>
+                            </div>
+                            <label class="switch" title="Kein automatischer Wetterwechsel">
+                                <input type="checkbox" id="zd-lock">
+                                <span class="track"></span>
+                                <span>Wetter festhalten</span>
+                            </label>
+                        </div>
+                        <h3>Wetter</h3>
+                        <div class="weather-grid" id="weather-grid"></div>
+                        <h3>Wind / Sturm <span class="val" id="zd-wind-val">0 %</span></h3>
+                        <div class="slider-row">
+                            <span>🍃</span>
+                            <input type="range" id="zd-wind" min="0" max="100" step="5">
+                            <span>🌪️</span>
+                        </div>
+                        <p class="hint">Ab 30 % rollen Mülltonnen &amp; Kegel, ab 65 % werden Fahrzeuge geschoben, ab 80 % weht es Leute um.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- UNWETTER -->
+            <section class="tab-page" id="tab-events">
+                <div class="events-layout">
+                    <div class="event-grid" id="event-grid"></div>
+                    <aside class="active-events">
+                        <div class="ae-head">
+                            <h3>Aktiv</h3>
+                            <button class="btn danger small" id="stop-all">Alle stoppen</button>
+                        </div>
+                        <div id="active-list"><p class="empty">Keine Unwetter aktiv.</p></div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- WELT -->
+            <section class="tab-page" id="tab-world">
+                <div class="world-grid">
+                    <div class="card">
+                        <h3>🕒 Uhrzeit</h3>
+                        <div class="big-time"><span id="t-hour">12</span>:<span id="t-min">00</span></div>
+                        <input type="range" id="t-slider" min="0" max="1439" step="5">
+                        <div class="chips">
+                            <button class="chip" data-time="6:00">🌅 Morgen</button>
+                            <button class="chip" data-time="12:00">☀️ Mittag</button>
+                            <button class="chip" data-time="19:00">🌇 Abend</button>
+                            <button class="chip" data-time="0:00">🌙 Nacht</button>
+                        </div>
+                        <label class="switch"><input type="checkbox" id="t-freeze"><span class="track"></span><span>Zeit anhalten</span></label>
+                        <label class="switch"><input type="checkbox" id="t-real"><span class="track"></span><span>🇩🇪 Echtzeit (deutsche Uhrzeit vom Server)</span></label>
+                        <p class="hint hidden" id="t-real-hint">Echtzeit ist an: Die Uhrzeit sagt der Server an. Zum Verstellen erst Echtzeit ausschalten.</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>🧭 Windrichtung</h3>
+                        <div class="compass"><div class="needle" id="compass-needle"></div><span class="n">N</span><span class="e">O</span><span class="s">S</span><span class="w">W</span></div>
+                        <input type="range" id="wind-dir" min="0" max="355" step="5">
+                    </div>
+
+                    <div class="card">
+                        <h3>🌍 Automatik</h3>
+                        <label class="switch"><input type="checkbox" id="g-cycle"><span class="track"></span><span>Wetterzyklus (Zonen wechseln selbst)</span></label>
+                        <label class="switch"><input type="checkbox" id="g-auto"><span class="track"></span><span>Zufällige Unwetter</span></label>
+                        <label class="switch"><input type="checkbox" id="g-blackout"><span class="track"></span><span>Stromausfall (Blackout)</span></label>
+                    </div>
+
+                    <div class="card">
+                        <h3>🌐 Alle Zonen gleichzeitig</h3>
+                        <div class="weather-grid compact" id="all-weather-grid"></div>
+                        <div class="slider-row">
+                            <span>Wind</span>
+                            <input type="range" id="all-wind" min="0" max="100" step="5" value="0">
+                            <button class="btn small" id="all-wind-apply">Setzen</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

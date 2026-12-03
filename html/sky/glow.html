@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+    canvas { display: block; }
+</style>
+</head>
+<body>
+<!-- rose_weather: weiche Glueh-Textur fuer Meteor- und Sternschnuppen-Streifen.
+     Quer (oben/unten) weich ausgeblendet, in der Mitte hell. Farbe kommt aus dem Spiel. -->
+<canvas id="c" width="64" height="128"></canvas>
+<script>
+'use strict';
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const g = ctx.createLinearGradient(0, 0, 0, 128);
+// Glockenkurve: weicher Rand, heller Kern
+const stops = 24;
+for (let i = 0; i <= stops; i++) {
+    const p = i / stops;
+    const d = (p - 0.5) / 0.5;            // -1 .. 1
+    const a = Math.exp(-d * d * 4.5);     // Gauss
+    g.addColorStop(p, `rgba(255,255,255,${a.toFixed(3)})`);
+}
+ctx.fillStyle = g;
+ctx.fillRect(0, 0, 64, 128);
+</script>
+</body>
+</html>
