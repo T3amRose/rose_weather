@@ -1,38 +1,38 @@
 {
+    "cycle": true,
+    "realTime": false,
+    "snow": true,
+    "autoEvents": true,
+    "zones": {
+        "ocean": {
+            "locked": false,
+            "weather": "SNOW",
+            "wind": 0.0
+        },
+        "desert": {
+            "locked": false,
+            "weather": "XMAS",
+            "wind": 0.0
+        },
+        "country": {
+            "locked": false,
+            "weather": "SNOWLIGHT",
+            "wind": 0.9
+        },
+        "city": {
+            "locked": false,
+            "weather": "XMAS",
+            "wind": 0
+        },
+        "north": {
+            "locked": false,
+            "weather": "SNOW",
+            "wind": 0.9
+        }
+    },
     "time": {
         "freeze": true,
         "minutes": 0
-    },
-    "cycle": true,
-    "autoEvents": true,
-    "snow": true,
-    "realTime": false,
-    "zones": {
-        "desert": {
-            "wind": 0.0,
-            "weather": "XMAS",
-            "locked": false
-        },
-        "country": {
-            "wind": 0,
-            "weather": "SNOW",
-            "locked": false
-        },
-        "city": {
-            "wind": 0,
-            "weather": "XMAS",
-            "locked": false
-        },
-        "north": {
-            "wind": 0.9,
-            "weather": "THUNDER",
-            "locked": false
-        },
-        "ocean": {
-            "wind": 0.0,
-            "weather": "SNOW",
-            "locked": false
-        }
     },
     "blackout": false
 }

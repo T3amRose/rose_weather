@@ -413,7 +413,21 @@ Config.Sky = {
     -- Leuchtender Streifen hinter jedem Meteor (5 Schichten = weiches Gluehen)
     -- Farbverlauf: Kopf (weiss-gelb) -> Mitte (orange) -> Ende (dunkelrot/rauchig), Deckkraft 0-255
     meteorTrail = {
-        points = 40, step = 9.0, width = 7.0, dieMs = 3500,
+        points = 36, step = 8.0, dieMs = 3000,
+        -- Breite richtet sich nach dem Stein: Kern ~ Steingroesse, Schein etwas breiter
+        rockFactor = 1.0,         -- 1.0 = Kern so breit wie der Stein; mehr = dickerer Streifen
+        bigFactor = 1.15,         -- grosse Meteore (mehr Feuer drumherum) etwas breiter
+        minWidth = 1.2, maxWidth = 5.0, -- Sicherheitsgrenzen (Meter, halbe Breite)
+        tailWidth = 0.12,         -- Breite am Schweif-Ende (Anteil vom Kopf) -> laeuft spitz aus
+        taper = 1.3,              -- wie schnell er schmaler wird (hoeher = frueher schmal)
+        -- Schichten { Breite (x Steinradius), Deckkraft, Kern-Helligkeit }
+        layers = {
+            { 2.4, 0.10 },        -- ganz aussen: Hauch von Glut
+            { 1.7, 0.18 },
+            { 1.15, 0.32 },       -- Glut
+            { 0.75, 0.55, 0.45 },
+            { 0.4, 0.9, 0.9 },    -- heller Kern (kommt aus dem Stein)
+        },
         head = { 255, 248, 225 }, mid = { 255, 125, 40 }, tail = { 120, 45, 30 },
         glowAlpha = 150, coreAlpha = 255,
     },

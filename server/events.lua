@@ -287,7 +287,9 @@ function RWS.startEvent(evType, d, src)
     if not pub then return nil end
 
     nextId = nextId + 1
-    local id = evType .. '_' .. nextId
+    -- Startzeit mit in die ID, damit sie auch nach einem Neustart der Ressource eindeutig bleibt
+    -- (sonst haelt z.B. rose_WarnAPP ein neues "tornado_1" fuer ein altes, schon laufendes)
+    local id = ('%s_%d_%d'):format(evType, os.time(), nextId)
     pub.id = id
     pub.type = evType
     pub.start = os.time()
@@ -327,6 +329,16 @@ function RWS.stopAllEvents()
 end
 
 GlobalState.rwEvents = {}
+
+-- Beim Stoppen/Neustarten laufende Unwetter sauber beenden (Warn-App bekommt die Entwarnung)
+AddEventHandler('onResourceStop', function(name)
+    if name ~= GetCurrentResourceName() then return end
+    for _, ev in pairs(Active) do
+        if not ev.public.silent then
+            TriggerEvent('rose_weather:eventEnded', ev.public)
+        end
+    end
+end)
 
 ---------------------------------------------------------------------
 -- Zufaellige Unwetter

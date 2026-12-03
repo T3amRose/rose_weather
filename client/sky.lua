@@ -154,6 +154,7 @@ function RWC.newTrail(o)
         max = o.points or 40, step = o.step or 7.0, width = o.width or 5.0,
         cHead = o.head or { 255, 245, 220 }, cMid = o.mid or { 255, 130, 45 }, cTail = o.tail or { 110, 55, 40 },
         glowAlpha = o.glowAlpha or 140, coreAlpha = o.coreAlpha or 255,
+        layers = o.layers, tailWidth = o.tailWidth or 0.35, taper = o.taper or 0.8,
         fade = 1.0, dying = false, dieMs = o.dieMs or 2000,
     }
     -- Notschalter: Streifen komplett aus (Config.Sky.trails = false) -> nichts wird gezeichnet
@@ -221,10 +222,11 @@ local function drawTrail(tr, cam, fade, texReady)
             px, py, pz = px / pl, py / pl, pz / pl
             local r, g, bl = trailColor(tr, f1)
             -- Breite: am Kopf breit, nach hinten schmaler (aber nicht spitz)
-            local wA, wB = 0.35 + 0.65 * f1 ^ 0.8, 0.35 + 0.65 * f2 ^ 0.8
+            local tw, tp = tr.tailWidth, tr.taper
+            local wA, wB = tw + (1.0 - tw) * f1 ^ tp, tw + (1.0 - tw) * f2 ^ tp
             -- Ohne Textur: fuenf Schichten uebereinander (aussen breit + fast durchsichtig,
             -- innen schmal + hell). Uebereinander wirkt das wie ein weich auslaufendes Gluehen.
-            local layers = texReady and TEX_LAYERS or SOFT_LAYERS
+            local layers = texReady and TEX_LAYERS or tr.layers or SOFT_LAYERS
             for li, L in ipairs(layers) do
                 local w1, w2 = tr.width * L[1] * wA, tr.width * L[1] * wB
                 local base = L[3] and tr.coreAlpha or tr.glowAlpha

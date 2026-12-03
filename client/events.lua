@@ -402,11 +402,20 @@ RegisterNetEvent('rose_weather:meteorImpact', function(m)
             gain = loudness(hd, range, big and 1.3 or 1.0), pan = hp })
 
         -- Leuchtender Streifen am Himmel
+        -- Breite passend zum Stein (echte Modellgroesse)
         local ts = Config.Sky.meteorTrail
+        local rockR = 2.0
+        if hash then
+            local mn, mx = GetModelDimensions(hash)
+            rockR = math.max(mx.x - mn.x, mx.y - mn.y, mx.z - mn.z) * 0.5
+        end
+        local tw = rockR * (ts.rockFactor or 1.0) * (big and (ts.bigFactor or 1.15) or 1.0)
+        tw = RW.clamp(tw, ts.minWidth or 1.2, ts.maxWidth or 5.0)
         local trail = RWC.newTrail({
-            points = ts.points, step = ts.step, width = ts.width * size,
+            points = ts.points, step = ts.step, width = tw,
             head = ts.head, mid = ts.mid, tail = ts.tail,
             glowAlpha = ts.glowAlpha, coreAlpha = ts.coreAlpha, dieMs = ts.dieMs,
+            layers = ts.layers, tailWidth = ts.tailWidth, taper = ts.taper,
         })
 
         local flight = flightSec * 1000
